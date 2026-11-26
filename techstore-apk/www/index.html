@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <title>TechStore — Зимовий смартфон та маркетплейс</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Анімація вогників гірлянди */
+        @keyframes twinkle-a {
+            0%, 100% { opacity: 1; transform: scale(1); filter: brightness(1.25); }
+            50% { opacity: 0.35; transform: scale(0.85); filter: brightness(0.8); }
+        }
+        @keyframes twinkle-b {
+            0%, 100% { opacity: 0.35; transform: scale(0.85); filter: brightness(0.8); }
+            50% { opacity: 1; transform: scale(1.05); filter: brightness(1.3); }
+        }
+        .bulb-a { animation: twinkle-a 1.8s infinite ease-in-out; }
+        .bulb-b { animation: twinkle-b 1.8s infinite ease-in-out; }
+
+        /* Анімація падаючого снігу */
+        @keyframes snowfall {
+            0% { transform: translateY(-10vh) translateX(0px) rotate(0deg); }
+            50% { transform: translateY(50vh) translateX(18px) rotate(180deg); }
+            100% { transform: translateY(108vh) translateX(-10px) rotate(360deg); }
+        }
+        .snowflake {
+            position: fixed;
+            top: -5vh;
+            color: #ffffff;
+            user-select: none;
+            pointer-events: none;
+            z-index: 60;
+            text-shadow: 0 0 6px rgba(147, 197, 253, 0.8);
+            animation-name: snowfall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        /* Плавні анімації інтерфейсу та поява екранів/модалок */
+        @keyframes smoothFadeUp {
+            0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes modalPopIn {
+            0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .screen-enter {
+            animation: smoothFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .modal-card-enter {
+            animation: modalPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .smooth-card {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+        }
+        .smooth-card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Пульсація дефектів на корпусі/екрані при огляді */
+        @keyframes defectPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+            50% { transform: scale(1.18); box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+        }
+        .defect-spot {
+            animation: defectPulse 1.6s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-slate-950 via-blue-950 to-slate-900 text-slate-900 font-sans antialiased min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- Зимовий снігопад -->
+    <div id="snowLayer" aria-hidden="true"></div>
+
+    <!-- Святкова новорічна гірлянда у верхній частині екрана -->
+    <div class="fixed top-0 left-0 right-0 z-50 pointer-events-none overflow-hidden h-9 flex items-start justify-around px-2">
+        <div class="w-full flex justify-between items-start relative">
+            <!-- Дріт гірлянди -->
+            <div class="absolute top-0 left-0 right-0 h-2 border-b-2 border-slate-700/80 rounded-full"></div>
+            <!-- Вогники -->
+            <span class="bulb-a w-3 h-4 rounded-b-full bg-rose-500 shadow-[0_4px_14px_#f43f5e] mt-1"></span>
+            <span class="bulb-b w-3 h-4 rounded-b-full bg-amber-400 shadow-[0_4px_14px_#fbbf24] mt-1.5"></span>
+            <span class="bulb-a w-3 h-4 rounded-b-full bg-emerald-400 shadow-[0_4px_14px_#34d399] mt-1"></span>
+            <span class="bulb-b w-3 h-4 rounded-b-full bg-sky-400 shadow-[0_4px_14px_#38bdf8] mt-1.5"></span>
+            <span class="bulb-a w-3 h-4 rounded-b-full bg-purple-400 shadow-[0_4px_14px_#c084fc] mt-1"></span>
+            <span class="bulb-b w-3 h-4 rounded-b-full bg-rose-500 shadow-[0_4px_14px_#f43f5e] mt-1.5"></span>
+            <span class="bulb-a w-3 h-4 rounded-b-full bg-amber-400 shadow-[0_4px_14px_#fbbf24] mt-1"></span>
+            <span class="bulb-b w-3 h-4 rounded-b-full bg-emerald-400 shadow-[0_4px_14px_#34d399] mt-1.5"></span>
+            <span class="bulb-a w-3 h-4 rounded-b-full bg-sky-400 shadow-[0_4px_14px_#38bdf8] mt-1"></span>
+            <span class="bulb-b w-3 h-4 rounded-b-full bg-purple-400 shadow-[0_4px_14px_#c084fc] mt-1.5"></span>
+            <span class="bulb-a w-3 h-4 rounded-b-full bg-rose-500 shadow-[0_4px_14px_#f43f5e] mt-1 hidden sm:block"></span>
+            <span class="bulb-b w-3 h-4 rounded-b-full bg-amber-400 shadow-[0_4px_14px_#fbbf24] mt-1.5 hidden sm:block"></span>
+            <span class="bulb-a w-3 h-4 rounded-b-full bg-emerald-400 shadow-[0_4px_14px_#34d399] mt-1 hidden md:block"></span>
+            <span class="bulb-b w-3 h-4 rounded-b-full bg-sky-400 shadow-[0_4px_14px_#38bdf8] mt-1.5 hidden md:block"></span>
+        </div>
+    </div>
+
+    <!-- Системний статус-бар смартфона -->
+    <div class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-md text-white text-xs px-4 sm:px-6 pt-4 pb-2 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <span id="phoneClock" class="font-bold tracking-wide">16:45</span>
+            <span class="hidden sm:inline-flex items-center gap-1 text-sky-300 text-[11px] bg-sky-500/15 px-2 py-0.5 rounded-full border border-sky-400/20">
+                ❄️ -4°C • Зимовий режим
+            </span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Кнопка звуку сповіщень -->
+            <button
+                id="soundToggleBtn"
+                onclick="toggleSoundEnabled()"
+                title="Увімкнути або вимкнути звук сповіщень"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-semibold text-xs transition-all border border-emerald-400/30"
+            >
+                <span id="soundIcon">🔔</span>
+                <span id="soundLabel" class="hidden sm:inline">Звук: УВІМК</span>
+            </button>
+
+            <!-- Кнопка швидкого повернення на робочий стіл -->
+            <button
+                onclick="switchScreen('desktop')"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-xs transition-all border border-white/15"
+            >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                </svg>
+                <span>Робочий стіл</span>
+            </button>
+            <div class="flex items-center gap-1.5 text-slate-300 text-[11px]">
+                <span>5G</span>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">94%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ЕКРАН 1: РОБОЧИЙ СТІЛ СМАРТФОНА (DESKTOP)                  -->
+    <!-- ========================================================= -->
+    <section id="screen-desktop" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col justify-between z-10">
+        <div>
+            <!-- Віджет погоди, часу та балансу -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/15 p-6 text-white shadow-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs uppercase tracking-wider text-sky-300 font-bold">Зимовий день</span>
+                        <span class="text-2xl">🎄❄️</span>
+                    </div>
+                    <div id="desktopBigClock" class="text-4xl sm:text-5xl font-black tracking-tight mb-1">16:45</div>
+                    <p class="text-sm text-slate-300">Нетішин • Сніг, -4°C • Святковий настрій</p>
+                </div>
+
+                <div onclick="switchScreen('bank')" class="cursor-pointer rounded-3xl bg-gradient-to-br from-blue-600/80 to-indigo-800/80 backdrop-blur-xl border border-white/20 p-6 text-white shadow-xl hover:scale-[1.01] transition-transform">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs uppercase tracking-wider text-blue-200 font-bold">TechBank Картка</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-white/15">Натисніть для входу →</span>
+                    </div>
+                    <div id="desktopBankBalance" class="text-3xl sm:text-4xl font-black tracking-tight mb-1">150 000 ₴</div>
+                    <p class="text-xs text-blue-100 font-mono">•••• •••• •••• 7788 • Доступний ліміт</p>
+                </div>
+            </div>
+
+            <!-- Сітка додатків на робочому столі -->
+            <h2 class="text-xs font-bold uppercase tracking-widest text-slate-300 mb-4 px-1">Додатки смартфона</h2>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-4 sm:gap-6">
+                <!-- Додаток 1: TechStore -->
+                <button onclick="switchScreen('store')" class="group flex flex-col items-center gap-2 text-center">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center text-white shadow-lg shadow-blue-600/30 border border-white/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-semibold text-white drop-shadow">TechStore</span>
+                </button>
+
+                <!-- Додаток 2: Банк -->
+                <button onclick="switchScreen('bank')" class="group flex flex-col items-center gap-2 text-center">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-600/30 border border-white/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-semibold text-white drop-shadow">Банк</span>
+                </button>
+
+                <!-- Додаток 3: Доставка (1 хвилина очікування) -->
+                <button onclick="switchScreen('delivery')" class="group relative flex flex-col items-center gap-2 text-center">
+                    <span id="deliveryDesktopBadge" class="hidden absolute -top-1.5 right-1 sm:right-2 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold shadow animate-bounce">1</span>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white shadow-lg shadow-amber-600/30 border border-white/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-semibold text-white drop-shadow">Доставка</span>
+                </button>
+
+                <!-- Додаток 4: Оплата послуг -->
+                <button onclick="switchScreen('services')" class="group flex flex-col items-center gap-2 text-center">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-fuchsia-700 flex items-center justify-center text-white shadow-lg shadow-purple-600/30 border border-white/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-semibold text-white drop-shadow">Послуги</span>
+                </button>
+
+                <!-- Додаток 5: Мої телефони (швидкий перехід у вкладку магазину) -->
+                <button onclick="openMyPhonesDirect()" class="group relative flex flex-col items-center gap-2 text-center">
+                    <span id="myPhonesDesktopBadge" class="hidden absolute -top-1.5 right-1 sm:right-2 px-2 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-extrabold shadow">0</span>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-700 flex items-center justify-center text-white shadow-lg shadow-sky-600/30 border border-white/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-semibold text-white drop-shadow">Мої телефони</span>
+                </button>
+
+                <!-- Додаток 6: Нотатки / Чек-лист -->
+                <button onclick="switchScreen('notes')" class="group flex flex-col items-center gap-2 text-center">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center text-white shadow-lg border border-white/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xs font-semibold text-white drop-shadow">Нотатки</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Нижня панель швидкого запуску (Dock) -->
+        <div class="mt-12 mx-auto max-w-md w-full rounded-3xl bg-white/15 backdrop-blur-xl border border-white/20 p-3 flex items-center justify-around shadow-2xl">
+            <button onclick="switchScreen('store')" title="TechStore" class="p-3 rounded-2xl bg-blue-600 text-white hover:scale-110 transition-transform">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            </button>
+            <button onclick="switchScreen('bank')" title="Банк" class="p-3 rounded-2xl bg-emerald-600 text-white hover:scale-110 transition-transform">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+            </button>
+            <button onclick="switchScreen('delivery')" title="Доставка" class="p-3 rounded-2xl bg-amber-500 text-white hover:scale-110 transition-transform">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+            </button>
+            <button onclick="switchScreen('services')" title="Послуги" class="p-3 rounded-2xl bg-purple-600 text-white hover:scale-110 transition-transform">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ЕКРАН 2: ДОДАТОК БАНК                                     -->
+    <!-- ========================================================= -->
+    <section id="screen-bank" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 z-10">
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/40">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900">TechBank</h2>
+                    <p class="text-xs text-slate-500">Особистий рахунок та банківська картка</p>
+                </div>
+                <button onclick="switchScreen('desktop')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                    ← На робочий стіл
+                </button>
+            </div>
+
+            <!-- Картка користувача -->
+            <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-900 text-white p-6 shadow-xl mb-6 relative overflow-hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">TechBank Platinum</span>
+                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-white/15">VISA</span>
+                </div>
+                <p class="text-xs text-emerald-200/80 mb-1">Поточний баланс</p>
+                <div id="bankScreenBalance" class="text-3xl sm:text-4xl font-black tracking-tight mb-6">150 000 ₴</div>
+                <div class="flex items-center justify-between text-xs font-mono text-slate-300">
+                    <span>4441 1144 5566 7788</span>
+                    <span>12/29</span>
+                </div>
+            </div>
+
+            <!-- Кнопки дій -->
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <button onclick="topUpBank(25000)" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition-all">
+                    + Поповнити на 25 000 ₴
+                </button>
+                <button onclick="switchScreen('services')" class="py-3 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow transition-all">
+                    Оплата послуг →
+                </button>
+            </div>
+
+            <!-- Історія транзакцій -->
+            <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Історія операцій</h3>
+                <div id="bankTransactionsList" class="space-y-2.5 max-h-72 overflow-y-auto">
+                    <!-- Транзакції рендеряться через JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ЕКРАН 3: ДОДАТОК ОПЛАТА ПОСЛУГ                            -->
+    <!-- ========================================================= -->
+    <section id="screen-services" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 z-10">
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/40">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900">Оплата послуг</h2>
+                    <p class="text-xs text-slate-500">Баланс картки: <strong id="servicesBalanceLabel" class="text-emerald-600">150 000 ₴</strong></p>
+                </div>
+                <button onclick="switchScreen('desktop')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                    ← На робочий стіл
+                </button>
+            </div>
+
+            <form onsubmit="handleServicePayment(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Категорія послуги</label>
+                    <select id="serviceCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white outline-none focus:border-purple-500">
+                        <option value="Мобільний зв'язок (Київстар / Vodafone / lifecell)">Мобільний зв'язок (Київстар / Vodafone / lifecell)</option>
+                        <option value="Домашній інтернет та ТБ">Домашній інтернет та ТБ</option>
+                        <option value="Електроенергія та комунальні послуги">Електроенергія та комунальні послуги</option>
+                        <option value="Підписка на музику та кіно">Підписка на музику та кіно</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Номер телефону / особовий рахунок *</label>
+                    <input type="text" id="serviceAccount" required placeholder="+38 (099) 000-00-00 або 12345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-purple-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Сума оплати (грн) *</label>
+                    <input type="number" id="serviceAmount" required min="1" placeholder="250" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-purple-500">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow transition-all">
+                    Оплатити з картки TechBank
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ЕКРАН 4: ДОДАТОК ДОСТАВКА (ТАЙМЕР 1 ХВИЛИНА)              -->
+    <!-- ========================================================= -->
+    <section id="screen-delivery" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 z-10">
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/40">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900">Доставка (1 хв)</h2>
+                    <p class="text-xs text-slate-500">Очікування прибуття замовлень до відділення</p>
+                </div>
+                <button onclick="switchScreen('desktop')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                    ← На робочий стіл
+                </button>
+            </div>
+
+            <div id="deliveriesContainer" class="space-y-4">
+                <!-- Посилки рендеряться через JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ЕКРАН 5: ДОДАТОК НОТАТКИ                                   -->
+    <!-- ========================================================= -->
+    <section id="screen-notes" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 z-10">
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/40">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900">Нотатки покупця</h2>
+                    <p class="text-xs text-slate-500">Чек-лист огляду телефону та переговорів</p>
+                </div>
+                <button onclick="switchScreen('desktop')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                    ← На робочий стіл
+                </button>
+            </div>
+            <textarea id="buyerNotesArea" rows="6" class="w-full p-4 rounded-2xl border border-slate-300 text-sm outline-none focus:border-blue-500" placeholder="Запишіть нотатки щодо стану батареї, царапин чи домовленостей про ціну...">1. Перевірити екран, камеру та батарею при зустрічі.
+2. За кожну помічену царапину чи тріщину попросити знижку.
+3. Отримані телефони можна продати клієнтам у вкладці «Мої телефони».</textarea>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ЕКРАН 6: ІНТЕРНЕТ-МАГАЗИН TECHSTORE                        -->
+    <!-- ========================================================= -->
+    <div id="screen-store" class="flex-1 flex flex-col z-10 screen-enter">
+        <header class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-4">
+            <div class="bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-xl border border-white/40 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-black text-xl shadow">
+                            T
+                        </div>
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">TechStore</h1>
+                            <p class="text-xs text-slate-500">Баланс TechBank: <strong id="storeBankBalance" class="text-emerald-600">150 000 ₴</strong></p>
+                        </div>
+                    </div>
+
+                    <button onclick="switchScreen('desktop')" class="lg:hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                        Вийти
+                    </button>
+                </div>
+
+                <!-- Вкладки магазину: Каталог / Мої телефони -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 self-start lg:self-auto">
+                    <button id="tabCatalogBtn" onclick="switchStoreTab('catalog', event)" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition-all">
+                        Каталог
+                    </button>
+                    <button id="tabMyPhonesBtn" onclick="switchStoreTab('my-phones', event)" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+                        <span>Мої телефони</span>
+                        <span id="myPhonesTabBadge" class="px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-700 text-[11px] font-extrabold">0</span>
+                    </button>
+                </div>
+
+                <!-- Дії праворуч -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="switchScreen('desktop')" class="hidden lg:inline-flex px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
+                        Вийти на стіл
+                    </button>
+                    <button onclick="openAddProductModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all">
+                        + Додати товар
+                    </button>
+                    <button onclick="toggleCart(true)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition-all">
+                        <span>Кошик</span>
+                        <span id="cartBadge" class="px-2 py-0.5 rounded-full bg-white text-blue-700 font-extrabold text-[11px]">0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-12 flex-1">
+            <!-- ВКЛАДКА 1: КАТАЛОГ ТОВАРІВ -->
+            <div id="storeCatalogView">
+                <!-- Фільтри, пошук та сортування -->
+                <div class="bg-white/90 backdrop-blur-md rounded-2xl p-4 shadow-lg border border-white/40 mb-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                    <div id="brandFilters" class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+                        <button data-brand="all" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow transition-all shrink-0">Усі</button>
+                        <button data-brand="Apple" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all shrink-0">Apple</button>
+                        <button data-brand="Samsung" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all shrink-0">Samsung</button>
+                        <button data-brand="Google" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all shrink-0">Google</button>
+                        <button data-brand="Xiaomi" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all shrink-0">Xiaomi</button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input id="searchInput" type="text" placeholder="Пошук моделі..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white outline-none focus:border-blue-500">
+                        <select id="sortSelect" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white font-medium outline-none focus:border-blue-500">
+                            <option value="featured">За популярністю</option>
+                            <option value="price-asc">Від дешевих до дорогих</option>
+                            <option value="price-desc">Від дорогих до дешевих</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Сітка товарів -->
+                <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+                <!-- Порожній стан пошуку -->
+                <div id="emptyState" class="hidden text-center py-14 bg-white/95 rounded-3xl shadow-lg mt-6">
+                    <p class="text-base font-bold text-slate-900 mb-1">Нічого не знайдено</p>
+                    <p class="text-xs text-slate-500 mb-4">Спробуйте змінити бренд або пошуковий запит.</p>
+                    <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">
+                        Скинути фільтри
+                    </button>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА 2: МОЇ ТЕЛЕФОНИ (КУПЛЕНІ ПРИСТРОЇ, ПРОДАЖ ТА ПЕРЕПИСКА З КЛІЄНТАМИ) -->
+            <div id="storeMyPhonesView" class="hidden">
+                <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200">
+                        <div>
+                            <h2 class="text-2xl font-black text-slate-900">Мої телефони та продажі клієнтам</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                Виставляйте ціну на свої телефони, спілкуйтеся з клієнтами в чаті (вони торгуються та пишуть зі звуковим сповіщенням!) і продавайте їх із зарахуванням вашої ціни на картку TechBank.
+                            </p>
+                        </div>
+                        <button onclick="switchScreen('delivery')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow shrink-0 transition-all">
+                            Перевірити доставку
+                        </button>
+                    </div>
+
+                    <div id="myPhonesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Список куплених телефонів -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛЬНЕ ВІКНО: ЗУСТРІЧ І ОГЛЯД ТЕЛЕФОНА ПЕРЕД КУПІВЛЕЮ  -->
+    <!-- ========================================================= -->
+    <div id="meetInspectModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="min-h-screen px-4 flex items-center justify-center py-6">
+            <div onclick="closeMeetInspectModal()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs transition-opacity"></div>
+
+            <div class="relative bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl z-10 modal-card-enter grid grid-cols-1 lg:grid-cols-2">
+                <!-- Ліва частина: Інтерактивний смартфон (увімкнення, камера, батарея, царапини/тріщини) -->
+                <div class="p-6 bg-gradient-to-b from-slate-900 via-slate-900 to-blue-950 text-white flex flex-col items-center justify-between">
+                    <div class="w-full flex items-center justify-between mb-3">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                            🤝 Зустріч та огляд пристрою
+                        </span>
+                        <button
+                            id="powerToggleBtn"
+                            onclick="toggleMeetPhonePower()"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-all shadow-md"
+                        >
+                            ⏻ Увімкнути телефон
+                        </button>
+                    </div>
+
+                    <!-- Корпус смартфона з інтерактивними зонами дефектів -->
+                    <div id="meetPhoneFrame" class="relative w-56 h-[390px] rounded-[34px] p-2.5 bg-slate-800 border-2 border-slate-600 shadow-2xl my-2 select-none transition-all duration-300">
+                        <!-- Внутрішній екран -->
+                        <div id="meetPhoneScreen" class="relative w-full h-full rounded-[26px] overflow-hidden bg-black flex flex-col justify-between p-3.5 transition-all duration-500">
+                            <!-- Вимкнений екран -->
+                            <div id="meetScreenOffOverlay" class="absolute inset-0 bg-slate-950 flex flex-col items-center justify-center text-center p-4 z-10 transition-opacity duration-300">
+                                <span class="text-2xl mb-2 opacity-60">⏻</span>
+                                <p class="text-xs font-semibold text-slate-400">Екран вимкнено</p>
+                                <p class="text-[10px] text-slate-500 mt-1">Натисніть «Увімкнути телефон» для перевірки</p>
+                            </div>
+
+                            <!-- Увімкнений екран: Головний екран або Тест камери -->
+                            <div id="meetScreenActiveContent" class="hidden relative w-full h-full flex flex-col justify-between z-10">
+                                <div class="flex items-center justify-between text-[10px] text-white/90 font-semibold">
+                                    <span>16:45</span>
+                                    <span id="meetBatteryScreenBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-200">🔋 96%</span>
+                                </div>
+
+                                <!-- Режим камери (вмикається кнопкою Тест камери) -->
+                                <div id="meetCameraPreview" class="hidden my-auto rounded-2xl bg-gradient-to-tr from-indigo-900 via-purple-900 to-rose-900 border border-white/25 p-3 text-center">
+                                    <div class="text-[10px] uppercase tracking-wider text-rose-300 font-bold mb-1">● REC • Камера працює</div>
+                                    <div class="w-14 h-14 mx-auto rounded-full border-2 border-white/60 flex items-center justify-center text-xl bg-black/30">
+                                        📷
+                                    </div>
+                                    <p class="text-[10px] text-slate-200 mt-1.5">Автофокус та стабілізація в нормі</p>
+                                </div>
+
+                                <!-- Звичайний робочий екран -->
+                                <div id="meetHomePreview" class="my-auto text-center">
+                                    <div id="meetModelTitleMini" class="text-xs font-extrabold text-white drop-shadow">Смартфон</div>
+                                    <div class="text-[10px] text-sky-200 mt-0.5">Сенсор та дисплей активні</div>
+                                </div>
+
+                                <div class="w-20 h-1 bg-white/70 rounded-full mx-auto"></div>
+                            </div>
+
+                            <!-- Клікабельні дефекти (царапини / подертості / тріщини) поверх корпусу та екрана -->
+                            <div id="meetDefectsLayer" class="absolute inset-0 z-20"></div>
+                        </div>
+                    </div>
+
+                    <!-- Кнопки діагностики увімкненого телефону -->
+                    <div class="grid grid-cols-2 gap-2 w-full mt-2">
+                        <button
+                            onclick="runMeetCameraTest()"
+                            class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition-all"
+                        >
+                            📷 Перевірити камеру
+                        </button>
+                        <button
+                            onclick="runMeetBatteryTest()"
+                            class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition-all"
+                        >
+                            🔋 Перевірити батарею
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Права частина: Пошук дефектів, розрахунок знижки та купівля -->
+                <div class="p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+                            <div>
+                                <h3 id="meetPhoneTitle" class="text-lg font-extrabold text-slate-900">Назва смартфона</h3>
+                                <p id="meetSellerName" class="text-xs text-slate-500">Продавець • Зустріч на місці</p>
+                            </div>
+                            <button onclick="closeMeetInspectModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 mb-4">
+                            <strong>Підказка огляду:</strong> Увімкніть телефон, перевірте камеру та батарею, а також придивіться до екрана і рамки. <strong>Натисніть на знайдену царапину, подертість чи тріщину</strong> на телефоні — за кожен виявлений дефект продавець дасть <strong>знижку</strong>!
+                        </div>
+
+                        <!-- Статус діагностики -->
+                        <div id="meetDiagBox" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5 mb-4">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Стан живлення:</span>
+                                <span id="meetPowerStatus" class="font-bold text-slate-700">Вимкнено</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Перевірка камери:</span>
+                                <span id="meetCameraStatus" class="font-semibold text-slate-600">Не перевірено</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Стан батареї:</span>
+                                <span id="meetBatteryStatus" class="font-semibold text-slate-600">Не перевірено</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Знайдено дефектів:</span>
+                                <span id="meetFoundDefectsCount" class="font-extrabold text-rose-600">0</span>
+                            </div>
+                        </div>
+
+                        <!-- Список виявлених дефектів -->
+                        <div id="meetFoundDefectsList" class="space-y-1.5 max-h-28 overflow-y-auto text-xs mb-4">
+                            <p class="text-slate-400 italic">Поки дефектів не знайдено. Натисніть на пульсуючі точки на телефоні ліворуч.</p>
+                        </div>
+                    </div>
+
+                    <!-- Підсумок ціни зі знижкою за царапини та кнопка покупки -->
+                    <div class="pt-4 border-t border-slate-200">
+                        <div class="flex items-end justify-between mb-3">
+                            <div>
+                                <span class="block text-[11px] text-slate-400">Початкова ціна: <s id="meetBasePrice" class="text-slate-500">0 ₴</s></span>
+                                <span id="meetDiscountLabel" class="block text-xs font-bold text-emerald-600">Знижка за дефекти: 0 ₴</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-[11px] text-slate-400">Ціна з урахуванням огляду:</span>
+                                <span id="meetFinalPrice" class="text-2xl font-black text-slate-900">0 ₴</span>
+                            </div>
+                        </div>
+
+                        <button
+                            id="meetBuyNowBtn"
+                            class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all"
+                        >
+                            Купити за цією ціною (у доставку на 1 хв)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛЬНЕ ВІКНО: ПЕРЕПИСКА З КЛІЄНТАМИ ТА ПРОДАЖ ТЕЛЕФОНА  -->
+    <!-- ========================================================= -->
+    <div id="clientDealModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="min-h-screen px-4 flex items-center justify-center py-6">
+            <div onclick="closeClientDealModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs"></div>
+
+            <div class="relative bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl z-10 modal-card-enter">
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+                    <div>
+                        <h3 id="dealPhoneTitle" class="text-lg font-extrabold text-slate-900">Продаж телефону клієнту</h3>
+                        <p id="dealBuyerSubtitle" class="text-xs text-emerald-600 font-semibold">Клієнт зацікавлений у покупці • Торгується в чаті</p>
+                    </div>
+                    <button onclick="closeClientDealModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700">✕</button>
+                </div>
+
+                <!-- Налаштування ціни продажу та виклик клієнта -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 mb-4 items-end">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Ваша ціна продажу (грн)</label>
+                        <input type="number" id="dealAskingPriceInput" min="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold text-slate-900 bg-white outline-none focus:border-blue-500">
+                    </div>
+                    <button
+                        type="button"
+                        onclick="updateMyPhoneAskingPrice()"
+                        class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-all"
+                    >
+                        Оновити ціну в чаті
+                    </button>
+                    <button
+                        type="button"
+                        onclick="triggerBuyerMessage(true)"
+                        class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition-all"
+                    >
+                        🔔 Клієнт пише / торгується
+                    </button>
+                </div>
+
+                <!-- Історія переписки з покупцем -->
+                <div id="dealChatBox" class="h-60 overflow-y-auto space-y-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 mb-3 text-xs">
+                    <!-- Повідомлення переписки -->
+                </div>
+
+                <!-- Відповідь клієнту -->
+                <form onsubmit="handleSellerReplySubmit(event)" class="flex gap-2 mb-4">
+                    <input type="text" id="sellerReplyInput" placeholder="Напишіть клієнту щодо ціни або стану..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-blue-500">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+                        Відповісти
+                    </button>
+                </form>
+
+                <!-- Кнопка остаточного продажу за зазначену суму -->
+                <button
+                    id="confirmSellToClientBtn"
+                    class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition-all"
+                >
+                    Продати клієнту та отримати гроші на TechBank
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛЬНЕ ВІКНО: СТАН ТЕЛЕФОНУ ТА ЧАТ ІЗ ПРОДАВЦЕМ         -->
+    <!-- ========================================================= -->
+    <div id="inspectChatModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="min-h-screen px-4 flex items-center justify-center py-6">
+            <div onclick="closeInspectChatModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs"></div>
+
+            <div class="relative bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl z-10 grid grid-cols-1 md:grid-cols-2">
+                <!-- Ліва колонка: Стан телефону та характеристики -->
+                <div class="p-6 bg-slate-50 border-b md:border-b-0 md:border-r border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600 bg-blue-100 px-2.5 py-1 rounded-lg">Діагностика стану</span>
+                            <button onclick="closeInspectChatModal()" class="md:hidden p-1.5 rounded-lg bg-slate-200 text-slate-700">✕</button>
+                        </div>
+                        <h3 id="inspectPhoneTitle" class="text-lg font-extrabold text-slate-900 leading-snug mb-1">Назва смартфона</h3>
+                        <p id="inspectSellerInfo" class="text-xs text-slate-500 mb-4">Продавець: Олексій • Рейтинг 4.9 ★</p>
+
+                        <!-- Показники стану -->
+                        <div class="space-y-2.5 bg-white p-4 rounded-2xl border border-slate-200 mb-4">
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span class="text-slate-600">Ємність акумулятора:</span>
+                                    <span id="inspectBatteryText" class="text-emerald-600">100%</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div id="inspectBatteryBar" class="h-full bg-emerald-500 rounded-full" style="width: 100%"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between text-xs pt-2 border-t border-slate-100">
+                                <span class="text-slate-500">Стан корпусу та екрана:</span>
+                                <span id="inspectConditionText" class="font-bold text-slate-900">Ідеальний (10/10)</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-500">Комплектація:</span>
+                                <span id="inspectKitText" class="font-semibold text-slate-800">Коробка, кабель, гарантія</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-500">Перевірка IMEI / Neverlock:</span>
+                                <span class="font-bold text-emerald-600">✓ Чистий, працює з усіма SIM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
+                        <div>
+                            <span class="block text-[11px] text-slate-400">Актуальна ціна:</span>
+                            <span id="inspectPriceText" class="text-xl font-black text-slate-900">0 ₴</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button id="inspectMeetBtn" class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow transition-all">
+                                🤝 Огляд при зустрічі
+                            </button>
+                            <button id="inspectBuyBtn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition-all">
+                                В кошик
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Права колонка: Живий чат із продавцем -->
+                <div class="p-6 flex flex-col h-[440px]">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+                        <div class="flex items-center gap-2.5">
+                            <div id="chatSellerAvatar" class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm">О</div>
+                            <div>
+                                <h4 id="chatSellerName" class="text-sm font-bold text-slate-900">Продавець</h4>
+                                <span class="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-medium">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Онлайн
+                                </span>
+                            </div>
+                        </div>
+                        <button onclick="closeInspectChatModal()" class="hidden md:block p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+                    </div>
+
+                    <!-- Повідомлення чату -->
+                    <div id="chatMessagesBox" class="flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3 text-xs">
+                        <!-- Повідомлення генеруються через JS -->
+                    </div>
+
+                    <!-- Швидкі підказки запитань -->
+                    <div class="flex flex-wrap gap-1.5 mb-2.5">
+                        <button type="button" onclick="sendQuickQuestion('Який реальний стан батареї та екрана?')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-[11px] font-medium text-slate-700">
+                            Стан батареї?
+                        </button>
+                        <button type="button" onclick="sendQuickQuestion('Можна зробити знижку 1500 грн?')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-[11px] font-semibold text-amber-800 border border-amber-200">
+                            Поторгуватися (-1500 ₴)
+                        </button>
+                        <button type="button" onclick="sendQuickQuestion('Сьогодні відправите Новою Поштою?')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-[11px] font-medium text-slate-700">
+                            Відправка сьогодні?
+                        </button>
+                    </div>
+
+                    <!-- Поле введення повідомлення -->
+                    <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+                        <input type="text" id="chatInput" placeholder="Напишіть продавцю..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-blue-500">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+                            Надіслати
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- КОШИК (SLIDE-OVER DRAWER)                                 -->
+    <!-- ========================================================= -->
+    <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="toggleCart(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+
+        <div class="fixed inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col z-50">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <h2 class="text-lg font-extrabold text-slate-900">Ваш кошик</h2>
+                    <span id="cartDrawerCount" class="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">0 шт.</span>
+                </div>
+                <button onclick="toggleCart(false)" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+            </div>
+
+            <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+            <div class="p-6 border-t border-slate-200 bg-slate-50">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-base font-semibold text-slate-900">Разом до сплати:</span>
+                    <span id="cartTotalPrice" class="text-2xl font-extrabold text-slate-900">0 ₴</span>
+                </div>
+                <button
+                    id="checkoutTriggerBtn"
+                    onclick="openCheckoutModal()"
+                    disabled
+                    class="w-full py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-base shadow-lg transition-all"
+                >
+                    Оформити замовлення
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛЬНЕ ВІКНО ОФОРМЛЕННЯ ЗАМОВЛЕННЯ (КАРТКА + ДОСТАВКА)  -->
+    <!-- ========================================================= -->
+    <div id="checkoutModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="min-h-screen px-4 flex items-center justify-center py-8">
+            <div onclick="closeCheckoutModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
+
+            <div class="relative bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl z-10">
+                <div id="checkoutFormStep">
+                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-200">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Оформлення замовлення</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Після оплати доставка триватиме рівно 1 хвилину</p>
+                        </div>
+                        <button onclick="closeCheckoutModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700">✕</button>
+                    </div>
+
+                    <form id="checkoutForm" onsubmit="handleCheckoutSubmit(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Ім'я та прізвище *</label>
+                                <input type="text" id="custName" required placeholder="Олександр Коваленко" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Телефон *</label>
+                                <input type="tel" id="custPhone" required placeholder="+38 (099) 123-45-67" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="delivery" value="Нова Пошта" checked class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 text-center text-xs font-bold">Нова Пошта</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="delivery" value="Укрпошта" class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 text-center text-xs font-bold">Укрпошта</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="delivery" value="Кур'єр" class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 text-center text-xs font-bold">Кур'єр</div>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Місто *</label>
+                                <input type="text" id="custCity" required placeholder="Нетішин / Київ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Відділення / Адреса *</label>
+                                <input type="text" id="custBranch" required placeholder="Відділення №1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <!-- Банківська картка -->
+                        <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
+                            <div class="flex justify-between items-center text-xs text-slate-300">
+                                <span>Оплата карткою (будь-які цифри)</span>
+                                <span class="text-emerald-400 font-bold">Баланс: <span id="checkoutBankBal">150 000 ₴</span></span>
+                            </div>
+                            <input type="text" id="cardNumberInput" maxlength="19" required placeholder="4441 1144 5566 7788" oninput="formatCardInput(this)" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white font-mono text-sm outline-none">
+                            <div class="grid grid-cols-2 gap-3">
+                                <input type="text" id="cardExpiryInput" maxlength="5" required placeholder="12/29" oninput="formatExpiryInput(this)" class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-white font-mono text-sm outline-none">
+                                <input type="text" id="cardCvvInput" maxlength="3" required placeholder="123" class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-white font-mono text-sm outline-none">
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-center justify-between">
+                            <span class="text-sm text-slate-600">До сплати (<span id="checkoutItemsCount">0</span> шт.):</span>
+                            <span id="checkoutTotalAmount" class="text-lg font-extrabold text-slate-900">0 ₴</span>
+                        </div>
+
+                        <button type="submit" id="submitOrderBtn" class="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg transition-all">
+                            Оплатити та запустити доставку (1 хв)
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Екран успішного замовлення -->
+                <div id="checkoutSuccessStep" class="hidden text-center py-4">
+                    <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold">✓</div>
+                    <h3 class="text-xl font-extrabold text-slate-900 mb-1">Замовлення передано в доставку!</h3>
+                    <p class="text-xs text-slate-500 mb-4">ТТН: <strong id="receiptTtnNumber" class="text-blue-600"></strong> • Прибуття через <strong>1 хвилину</strong></p>
+                    <div id="receiptDetails" class="text-left bg-slate-50 rounded-2xl p-4 border border-slate-200 text-xs space-y-1.5 mb-5"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="finishOrderAndGoDelivery()" class="py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs">
+                            Відкрити «Доставка» →
+                        </button>
+                        <button onclick="finishOrderAndReset()" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
+                            Залишитись у магазині
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛЬНЕ ВІКНО ДОДАВАННЯ СВОГО ТЕЛЕФОНУ В КАТАЛОГ         -->
+    <!-- ========================================================= -->
+    <div id="addProductModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="min-h-screen px-4 flex items-center justify-center py-8">
+            <div onclick="closeAddProductModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
+
+            <div class="relative bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl z-10">
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+                    <h3 class="text-lg font-extrabold text-slate-900">Додати смартфон у каталог</h3>
+                    <button onclick="closeAddProductModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700">✕</button>
+                </div>
+
+                <form id="addProductForm" onsubmit="handleAddCustomProduct(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Назва моделі *</label>
+                        <input type="text" id="newPhoneName" required placeholder="Напр. iPhone 15 Pro 256GB" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Бренд</label>
+                            <select id="newPhoneBrand" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                                <option value="Apple">Apple</option>
+                                <option value="Samsung">Samsung</option>
+                                <option value="Google">Google</option>
+                                <option value="Xiaomi">Xiaomi</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ціна (грн) *</label>
+                            <input type="number" id="newPhonePrice" required min="100" placeholder="39999" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Стан батареї та корпусу</label>
+                        <input type="text" id="newPhoneCondition" placeholder="Напр. Батарея 98%, ідеальний стан" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Фото смартфона</label>
+                        <input type="file" id="newPhoneFile" accept="image/*" class="w-full text-xs text-slate-600 mb-1.5">
+                        <input type="url" id="newPhoneUrl" placeholder="Або посилання на фото (URL)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">
+                        Опублікувати в магазині
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // ==========================================
+        // 0. ЗВУКОВІ СПОВІЩЕННЯ (WEB AUDIO API)
+        // ==========================================
+        let soundEnabled = true;
+
+        function playNotificationSound(type = "message") {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                const notes = type === "sale"
+                    ? [587.33, 783.99, 1046.50] // Приємний акорд успішного продажу
+                    : [880, 1174.66];            // Дзвінке сповіщення про повідомлення клієнта
+
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.11 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.28);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.11);
+                    osc.stop(now + idx * 0.11 + 0.3);
+                });
+            } catch (e) {
+                // Ігноруємо обмеження браузера, якщо аудіо ще не розблоковано
+            }
+        }
+
+        function toggleSoundEnabled() {
+            soundEnabled = !soundEnabled;
+            document.getElementById("soundIcon").textContent = soundEnabled ? "🔔" : "🔕";
+            document.getElementById("soundLabel").textContent = soundEnabled ? "Звук: УВІМК" : "Звук: ВИМК";
+            showToast(soundEnabled ? "Звук сповіщень увімкнено" : "Звук сповіщень вимкнено");
+            if (soundEnabled) playNotificationSound("message");
+        }
+
+        // ==========================================
+        // 1. ЗИМОВИЙ СНІГ ТА ГОДИННИК
+        // ==========================================
+        function initSnowfall() {
+            const snowLayer = document.getElementById("snowLayer");
+            const flakes = ["❄", "❅", "❆", "•"];
+            for (let i = 0; i < 36; i++) {
+                const span = document.createElement("span");
+                span.className = "snowflake";
+                span.textContent = flakes[i % flakes.length];
+                span.style.left = Math.random() * 100 + "vw";
+                span.style.fontSize = (10 + Math.random() * 14) + "px";
+                span.style.opacity = (0.35 + Math.random() * 0.65).toFixed(2);
+                span.style.animationDuration = (7 + Math.random() * 10) + "s";
+                span.style.animationDelay = (-Math.random() * 12) + "s";
+                snowLayer.appendChild(span);
+            }
+        }
+
+        function updateClocks() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, "0");
+            const mm = String(now.getMinutes()).padStart(2, "0");
+            const timeStr = `${hh}:${mm}`;
+            document.getElementById("phoneClock").textContent = timeStr;
+            document.getElementById("desktopBigClock").textContent = timeStr;
+        }
+        setInterval(updateClocks, 1000);
+        updateClocks();
+
+        // ==========================================
+        // 2. СТАН СИСТЕМИ (БАНК, ДОСТАВКА, ТЕЛЕФОНИ)
+        // ==========================================
+        let bankBalance = 150000;
+        let bankTransactions = [
+            { title: "Вітальний зимовий бонус TechBank", amount: +150000, date: "Сьогодні, 09:00" }
+        ];
+
+        let deliveries = []; // { id, ttn, items, city, branch, deliveryService, createdAt, durationMs: 60000, claimed: false }
+        let myPhones = [];   // Куплені та отримані смартфони, які можна продати з перепискою
+        let activeInspectProductId = null;
+        let activeDealPhoneInstanceId = null;
+        let activeMeetProductId = null;
+        let meetState = {
+            poweredOn: false,
+            cameraTested: false,
+            batteryTested: false,
+            foundDefectIds: []
+        };
+
+        const BUYER_NAMES = ["Максим Т.", "Аліна В.", "Богдан С.", "Катерина П.", "Артур М."];
+
+        const PRODUCTS = [
+            {
+                id: 1,
+                brand: "Apple",
+                name: "iPhone 15 Pro 256GB Natural Titanium",
+                price: 44900,
+                oldPrice: 48500,
+                badge: "Хіт зими",
+                battery: 98,
+                condition: "Відмінний (9.7/10)",
+                kit: "Коробка, USB-C кабель",
+                seller: { name: "Олексій К.", rating: "4.9" },
+                specs: { screen: '6.1" Super Retina XDR 120Hz', cpu: "Apple A17 Pro", camera: "48 МП Pro", memory: "8 ГБ / 256 ГБ" },
+                accentColor: "#94a3b8",
+                image: "",
+                chatHistory: [
+                    { sender: "seller", text: "Вітаю! iPhone 15 Pro у чудовому стані, True Tone та Face ID працюють ідеально." }
+                ]
+            },
+            {
+                id: 2,
+                brand: "Samsung",
+                name: "Galaxy S24 Ultra 512GB Titanium Gray",
+                price: 46500,
+                oldPrice: 51000,
+                badge: "S-Pen",
+                battery: 100,
+                condition: "Ідеальний (10/10)",
+                kit: "Повний комплект, стилус S-Pen",
+                seller: { name: "Марина Д.", rating: "5.0" },
+                specs: { screen: '6.8" Dynamic AMOLED 2X 120Hz', cpu: "Snapdragon 8 Gen 3", camera: "200 МП Quad", memory: "12 ГБ / 512 ГБ" },
+                accentColor: "#64748b",
+                image: "",
+                chatHistory: [
+                    { sender: "seller", text: "Добрий день! Екран без вигорань, батарея тримає чудово." }
+                ]
+            },
+            {
+                id: 3,
+                brand: "Google",
+                name: "Pixel 8 Pro 256GB Obsidian",
+                price: 31900,
+                oldPrice: 34500,
+                badge: "Камера AI",
+                battery: 96,
+                condition: "Дуже добрий (9.5/10)",
+                kit: "Коробка, кабель, чохол",
+                seller: { name: "Тарас В.", rating: "4.8" },
+                specs: { screen: '6.7" Super Actua OLED 120Hz', cpu: "Google Tensor G3", camera: "50 МП + Телефото", memory: "12 ГБ / 256 ГБ" },
+                accentColor: "#1e293b",
+                image: "",
+                chatHistory: [
+                    { sender: "seller", text: "Привіт! Чистий Android, нічних фотографій кращих за цей Pixel ще не бачив." }
+                ]
+            },
+            {
+                id: 4,
+                brand: "Xiaomi",
+                name: "Xiaomi 14 512GB Jade Green",
+                price: 27400,
+                oldPrice: 29900,
+                badge: "Leica",
+                battery: 99,
+                condition: "Відмінний (9.8/10)",
+                kit: "Коробка, зарядка 90W",
+                seller: { name: "Ірина М.", rating: "4.9" },
+                specs: { screen: '6.36" LTPO AMOLED 120Hz', cpu: "Snapdragon 8 Gen 3", camera: "50 МП Leica Summilux", memory: "12 ГБ / 512 ГБ" },
+                accentColor: "#059669",
+                image: "",
+                chatHistory: [
+                    { sender: "seller", text: "Вітаю! Компактний флагман з крутою оптикою Leica." }
+                ]
+            }
+        ];
+
+        function generateDefectsForProduct(product) {
+            const baseDiscount = Math.max(800, Math.round(product.price * 0.04));
+            return [
+                {
+                    id: "scratch-screen",
+                    label: "Мікроцарапина на склі екрана",
+                    discount: baseDiscount,
+                    x: "48%",
+                    y: "36%"
+                },
+                {
+                    id: "scuff-frame",
+                    label: "Подертість на нижній рамці корпусу",
+                    discount: Math.round(baseDiscount * 0.8),
+                    x: "68%",
+                    y: "84%"
+                },
+                {
+                    id: "crack-corner",
+                    label: "Невелика тріщина біля кута",
+                    discount: Math.round(baseDiscount * 1.3),
+                    x: "26%",
+                    y: "20%"
+                }
+            ];
+        }
+
+        let cart = [];
+        let activeBrand = "all";
+        let searchQuery = "";
+        let sortBy = "featured";
+
+        function formatUAH(amount) {
+            return Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₴";
+        }
+
+        function updateAllBalancesUI() {
+            const formatted = formatUAH(bankBalance);
+            const desktopBal = document.getElementById("desktopBankBalance");
+            const bankScreenBal = document.getElementById("bankScreenBalance");
+            const servicesBal = document.getElementById("servicesBalanceLabel");
+            const storeBal = document.getElementById("storeBankBalance");
+            const checkoutBal = document.getElementById("checkoutBankBal");
+            const myPhonesTabBadge = document.getElementById("myPhonesTabBadge");
+            const myPhonesDesktopBadge = document.getElementById("myPhonesDesktopBadge");
+            const deliveryDesktopBadge = document.getElementById("deliveryDesktopBadge");
+
+            if (desktopBal) desktopBal.textContent = formatted;
+            if (bankScreenBal) bankScreenBal.textContent = formatted;
+            if (servicesBal) servicesBal.textContent = formatted;
+            if (storeBal) storeBal.textContent = formatted;
+            if (checkoutBal) checkoutBal.textContent = formatted;
+
+            if (myPhonesTabBadge) myPhonesTabBadge.textContent = myPhones.length;
+            if (myPhonesDesktopBadge) {
+                myPhonesDesktopBadge.textContent = myPhones.length;
+                myPhonesDesktopBadge.classList.toggle("hidden", myPhones.length === 0);
+            }
+
+            if (deliveryDesktopBadge) {
+                const activeDeliveries = deliveries.filter(d => !d.claimed).length;
+                deliveryDesktopBadge.textContent = activeDeliveries;
+                deliveryDesktopBadge.classList.toggle("hidden", activeDeliveries === 0);
+            }
+        }
+
+        // ==========================================
+        // 3. НАВІГАЦІЯ МІЖ ЕКРАНАМИ СМАРТФОНА
+        // ==========================================
+        function switchScreen(screenName) {
+            const screens = ["desktop", "bank", "services", "delivery", "notes", "store"];
+            screens.forEach(s => {
+                const el = document.getElementById("screen-" + s);
+                el.classList.add("hidden");
+                el.classList.remove("screen-enter");
+            });
+            const activeEl = document.getElementById("screen-" + screenName);
+            activeEl.classList.remove("hidden");
+            void activeEl.offsetWidth;
+            activeEl.classList.add("screen-enter");
+
+            if (screenName === "bank") renderBankScreen();
+            if (screenName === "delivery") renderDeliveries();
+            updateAllBalancesUI();
+        }
+
+        function switchStoreTab(tabName, event) {
+            if (event) event.preventDefault();
+            const catBtn = document.getElementById("tabCatalogBtn");
+            const myBtn = document.getElementById("tabMyPhonesBtn");
+            const catView = document.getElementById("storeCatalogView");
+            const myView = document.getElementById("storeMyPhonesView");
+
+            if (tabName === "catalog") {
+                catBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition-all";
+                myBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5";
+                catView.classList.remove("hidden");
+                myView.classList.add("hidden");
+            } else {
+                myBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition-all flex items-center gap-1.5";
+                catBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all";
+                myView.classList.remove("hidden");
+                catView.classList.add("hidden");
+                renderMyPhones();
+            }
+        }
+
+        function openMyPhonesDirect() {
+            switchScreen("store");
+            switchStoreTab("my-phones");
+        }
+
+        // ==========================================
+        // 6. МОЇ ТЕЛЕФОНИ, ПЕРЕПИСКА З КЛІЄНТАМИ ТА ПРОДАЖ
+        // ==========================================
+        function renderMyPhones() {
+            const grid = document.getElementById("myPhonesGrid");
+            if (myPhones.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-slate-50 rounded-2xl border border-slate-200">
+                        <p class="text-base font-bold text-slate-900 mb-1">У вас поки немає отриманих смартфонів</p>
+                        <p class="text-xs text-slate-500 mb-4">Купіть телефон у каталозі та зачекайте 1 хвилину в додатку «Доставка».</p>
+                        <button onclick="switchStoreTab('catalog')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">
+                            Перейти до каталогу
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = myPhones.map(item => {
+                const askingPrice = item.askingPrice || Math.round(item.boughtPrice * 0.92);
+                item.askingPrice = askingPrice;
+                const unreadCount = item.unreadCount || 0;
+
+                return `
+                    <div class="smooth-card p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-16 h-20 shrink-0 flex items-center justify-center bg-white rounded-xl border border-slate-200 p-1">
+                                ${getPhoneIllustration(item.product, true)}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">У власності • ${item.boughtAt}</span>
+                                    ${unreadCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold animate-bounce">🔔 ${unreadCount} нов.</span>` : ""}
+                                </div>
+                                <h4 class="text-sm font-extrabold text-slate-900 mt-1 truncate">${item.product.name}</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">Покупець: <strong class="text-slate-700">${item.buyerName}</strong> • АКБ ${item.product.battery}%</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="block text-[11px] text-slate-400">Ваша ціна продажу:</span>
+                                <span class="text-base font-black text-emerald-600">${formatUAH(askingPrice)}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="openClientDealModal(${item.instanceId})" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition-all">
+                                    💬 Чат і продаж
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function openClientDealModal(instanceId) {
+            const item = myPhones.find(p => p.instanceId === instanceId);
+            if (!item) return;
+
+            activeDealPhoneInstanceId = instanceId;
+            item.unreadCount = 0;
+            renderMyPhones();
+
+            document.getElementById("dealPhoneTitle").textContent = item.product.name;
+            document.getElementById("dealBuyerSubtitle").textContent = `Клієнт: ${item.buyerName} • Пише щодо купівлі та торгується`;
+            document.getElementById("dealAskingPriceInput").value = item.askingPrice;
+
+            const sellBtn = document.getElementById("confirmSellToClientBtn");
+            sellBtn.textContent = `Продати ${item.buyerName} за ${formatUAH(item.askingPrice)} (зарахувати на TechBank)`;
+            sellBtn.onclick = () => sellMyPhoneToClient(item.instanceId);
+
+            renderDealChat(item);
+            document.getElementById("clientDealModal").classList.remove("hidden");
+        }
+
+        function closeClientDealModal() {
+            document.getElementById("clientDealModal").classList.add("hidden");
+            activeDealPhoneInstanceId = null;
+        }
+
+        function renderDealChat(item) {
+            const box = document.getElementById("dealChatBox");
+            box.innerHTML = item.dealChat.map(msg => {
+                const isSellerMe = msg.sender === "me";
+                return `
+                    <div class="flex ${isSellerMe ? "justify-end" : "justify-start"}">
+                        <div class="max-w-[82%] px-3.5 py-2 rounded-2xl ${isSellerMe ? "bg-blue-600 text-white rounded-br-xs" : "bg-white text-slate-800 border border-slate-200 rounded-bl-xs"}">
+                            <span class="block text-[10px] opacity-70 mb-0.5 font-bold">${isSellerMe ? "Ви" : item.buyerName}</span>
+                            ${msg.text}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function updateMyPhoneAskingPrice() {
+            if (!activeDealPhoneInstanceId) return;
+            const item = myPhones.find(p => p.instanceId === activeDealPhoneInstanceId);
+            const val = parseInt(document.getElementById("dealAskingPriceInput").value, 10);
+            if (!item || !val || val < 100) return;
+
+            item.askingPrice = val;
+            item.dealChat.push({
+                sender: "me",
+                text: `Я виставив остаточну ціну на цей телефон — ${formatUAH(val)}.`
+            });
+            renderDealChat(item);
+            renderMyPhones();
+
+            const sellBtn = document.getElementById("confirmSellToClientBtn");
+            sellBtn.textContent = `Продати ${item.buyerName} за ${formatUAH(item.askingPrice)} (зарахувати на TechBank)`;
+
+            setTimeout(() => {
+                if (!activeDealPhoneInstanceId) return;
+                const offer = Math.round(val * 0.95);
+                item.dealChat.push({
+                    sender: "buyer",
+                    text: `Ціну ${formatUAH(val)} бачу! Може, віддасте за ${formatUAH(offer)}, або готовий забрати за ${formatUAH(val)}?`
+                });
+                playNotificationSound("message");
+                renderDealChat(item);
+            }, 600);
+        }
+
+        function triggerBuyerMessage(playSoundNow = true) {
+            if (!activeDealPhoneInstanceId) return;
+            const item = myPhones.find(p => p.instanceId === activeDealPhoneInstanceId);
+            if (!item) return;
+
+            const bargainPrice = Math.round(item.askingPrice * 0.92);
+            const phrases = [
+                `Привіт! Хочу купити ${item.product.name}. А за ${formatUAH(bargainPrice)} віддасте? Торг доречний?`,
+                `Добрий день! Телефон ще актуальний? Готовий оплатити, якщо зробите хоч невелику знижку від ${formatUAH(item.askingPrice)}!`,
+                `Вітаю! Дуже хочу цей телефон. Давайте зійдемось на ${formatUAH(bargainPrice)} і одразу оформлюємо!`
+            ];
+            const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+            item.dealChat.push({ sender: "buyer", text: phrase });
+            if (playSoundNow) playNotificationSound("message");
+            renderDealChat(item);
+            showToast(`🔔 ${item.buyerName} написав у чат та пропонує ціну!`);
+        }
+
+        function handleSellerReplySubmit(event) {
+            event.preventDefault();
+            if (!activeDealPhoneInstanceId) return;
+            const item = myPhones.find(p => p.instanceId === activeDealPhoneInstanceId);
+            const input = document.getElementById("sellerReplyInput");
+            const text = input.value.trim();
+            if (!item || !text) return;
+
+            item.dealChat.push({ sender: "me", text });
+            input.value = "";
+            renderDealChat(item);
+
+            setTimeout(() => {
+                if (!activeDealPhoneInstanceId) return;
+                item.dealChat.push({
+                    sender: "buyer",
+                    text: `Зрозумів вас! Якщо ціна ${formatUAH(item.askingPrice)} — натискайте «Продати клієнту», я готовий купувати!`
+                });
+                playNotificationSound("message");
+                renderDealChat(item);
+            }, 650);
+        }
+
+        function sellMyPhoneToClient(instanceId) {
+            const idx = myPhones.findIndex(p => p.instanceId === instanceId);
+            if (idx === -1) return;
+
+            const [soldItem] = myPhones.splice(idx, 1);
+            const finalSaleAmount = soldItem.askingPrice;
+
+            // Зараховуємо рівно ту суму, яку користувач виставив на продаж телефона
+            addBankTransaction(`Продаж клієнту (${soldItem.buyerName}): ${soldItem.product.name}`, +finalSaleAmount);
+            playNotificationSound("sale");
+            closeClientDealModal();
+            renderMyPhones();
+            showToast(`💰 Телефон продано за ${formatUAH(finalSaleAmount)}! Суму зараховано на TechBank.`);
+        }
+
+        // Автоматичні дзвінки/повідомлення від потенційних покупців кожні 22 секунди, якщо є телефони
+        setInterval(() => {
+            if (myPhones.length > 0 && Math.random() < 0.55) {
+                const targetPhone = myPhones[0];
+                const bargain = Math.round(targetPhone.askingPrice * 0.93);
+                targetPhone.dealChat.push({
+                    sender: "buyer",
+                    text: `Привіт! Пишу щодо ${targetPhone.product.name}. За ${formatUAH(bargain)} віддасте?`
+                });
+                if (activeDealPhoneInstanceId === targetPhone.instanceId) {
+                    renderDealChat(targetPhone);
+                } else {
+                    targetPhone.unreadCount = (targetPhone.unreadCount || 0) + 1;
+                    renderMyPhones();
+                }
+                playNotificationSound("message");
+                showToast(`🔔 Клієнт ${targetPhone.buyerName} хоче купити телефон і торгується!`);
+            }
+        }, 22000);
+
+        // ==========================================
+        // 6B. ЗУСТРІЧ ТА ОГЛЯД ТЕЛЕФОНА ПЕРЕД КУПІВЛЕЮ
+        // ==========================================
+        function openMeetInspectModal(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+
+            activeMeetProductId = productId;
+            meetState = {
+                poweredOn: false,
+                cameraTested: false,
+                batteryTested: false,
+                foundDefectIds: []
+            };
+
+            document.getElementById("meetPhoneTitle").textContent = product.name;
+            document.getElementById("meetModelTitleMini").textContent = product.brand + " • Огляд";
+            document.getElementById("meetSellerName").textContent = `Продавець: ${product.seller.name} • Зустріч на місці`;
+
+            document.getElementById("meetPowerStatus").textContent = "Вимкнено";
+            document.getElementById("meetPowerStatus").className = "font-bold text-slate-700";
+            document.getElementById("meetCameraStatus").textContent = "Не перевірено";
+            document.getElementById("meetBatteryStatus").textContent = "Не перевірено";
+            document.getElementById("powerToggleBtn").textContent = "⏻ Увімкнути телефон";
+            document.getElementById("meetScreenOffOverlay").classList.remove("hidden");
+            document.getElementById("meetScreenActiveContent").classList.add("hidden");
+            document.getElementById("meetCameraPreview").classList.add("hidden");
+            document.getElementById("meetHomePreview").classList.remove("hidden");
+
+            renderMeetDefectsAndPrice(product);
+
+            document.getElementById("meetBuyNowBtn").onclick = () => {
+                const discount = getMeetDiscount(product);
+                const finalPrice = Math.max(1000, product.price - discount);
+                buyMeetPhoneDirectly(product, finalPrice, discount);
+            };
+
+            document.getElementById("meetInspectModal").classList.remove("hidden");
+        }
+
+        function closeMeetInspectModal() {
+            document.getElementById("meetInspectModal").classList.add("hidden");
+            activeMeetProductId = null;
+        }
+
+        function toggleMeetPhonePower() {
+            meetState.poweredOn = !meetState.poweredOn;
+            const offOverlay = document.getElementById("meetScreenOffOverlay");
+            const activeContent = document.getElementById("meetScreenActiveContent");
+            const powerBtn = document.getElementById("powerToggleBtn");
+            const powerStatus = document.getElementById("meetPowerStatus");
+
+            if (meetState.poweredOn) {
+                offOverlay.classList.add("hidden");
+                activeContent.classList.remove("hidden");
+                powerBtn.textContent = "⏻ Вимкнути екран";
+                powerStatus.textContent = "Увімкнено (екран світиться)";
+                powerStatus.className = "font-bold text-emerald-600";
+                playNotificationSound("message");
+            } else {
+                offOverlay.classList.remove("hidden");
+                activeContent.classList.add("hidden");
+                powerBtn.textContent = "⏻ Увімкнути телефон";
+                powerStatus.textContent = "Вимкнено";
+                powerStatus.className = "font-bold text-slate-700";
+            }
+        }
+
+        function runMeetCameraTest() {
+            if (!meetState.poweredOn) {
+                toggleMeetPhonePower();
+            }
+            meetState.cameraTested = true;
+            document.getElementById("meetHomePreview").classList.add("hidden");
+            document.getElementById("meetCameraPreview").classList.remove("hidden");
+            document.getElementById("meetCameraStatus").textContent = "✓ Камера знімає чітко";
+            document.getElementById("meetCameraStatus").className = "font-bold text-emerald-600";
+            showToast("Камеру перевірено: об'єктив чистий, фокус працює!");
+        }
+
+        function runMeetBatteryTest() {
+            const product = PRODUCTS.find(p => p.id === activeMeetProductId);
+            if (!product) return;
+            if (!meetState.poweredOn) {
+                toggleMeetPhonePower();
+            }
+            meetState.batteryTested = true;
+            document.getElementById("meetCameraPreview").classList.add("hidden");
+            document.getElementById("meetHomePreview").classList.remove("hidden");
+            document.getElementById("meetBatteryStatus").textContent = `✓ Ємність ${product.battery}% (норма)`;
+            document.getElementById("meetBatteryStatus").className = "font-bold text-emerald-600";
+            document.getElementById("meetBatteryScreenBadge").textContent = `🔋 ${product.battery}%`;
+            showToast(`Батарея перевірена: залишок ємності ${product.battery}%`);
+        }
+
+        function getMeetDiscount(product) {
+            const defects = generateDefectsForProduct(product);
+            return defects
+                .filter(d => meetState.foundDefectIds.includes(d.id))
+                .reduce((sum, d) => sum + d.discount, 0);
+        }
+
+        function inspectDefectSpot(defectId) {
+            const product = PRODUCTS.find(p => p.id === activeMeetProductId);
+            if (!product || meetState.foundDefectIds.includes(defectId)) return;
+
+            meetState.foundDefectIds.push(defectId);
+            const defects = generateDefectsForProduct(product);
+            const found = defects.find(d => d.id === defectId);
+            playNotificationSound("message");
+            renderMeetDefectsAndPrice(product);
+            showToast(`Знайдено дефект: ${found.label}! Знижка +${formatUAH(found.discount)}`);
+        }
+
+        function renderMeetDefectsAndPrice(product) {
+            const defects = generateDefectsForProduct(product);
+            const layer = document.getElementById("meetDefectsLayer");
+
+            layer.innerHTML = defects.map(d => {
+                const isFound = meetState.foundDefectIds.includes(d.id);
+                return `
+                    <button
+                        type="button"
+                        onclick="inspectDefectSpot('${d.id}')"
+                        title="${d.label} — натисніть для знижки"
+                        style="left: ${d.x}; top: ${d.y};"
+                        class="defect-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black transition-all ${
+                            isFound
+                                ? "bg-emerald-500 text-white border-2 border-white scale-100"
+                                : "bg-rose-500/90 text-white border-2 border-amber-200 hover:scale-125"
+                        }"
+                    >
+                        ${isFound ? "✓" : "!"}
+                    </button>
+                `;
+            }).join("");
+
+            document.getElementById("meetFoundDefectsCount").textContent = `${meetState.foundDefectIds.length} / ${defects.length}`;
+
+            const foundListEl = document.getElementById("meetFoundDefectsList");
+            if (meetState.foundDefectIds.length === 0) {
+                foundListEl.innerHTML = `<p class="text-slate-400 italic">Поки дефектів не знайдено. Натисніть на позначки «!» на телефоні ліворуч.</p>`;
+            } else {
+                foundListEl.innerHTML = defects
+                    .filter(d => meetState.foundDefectIds.includes(d.id))
+                    .map(d => `
+                        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                            <span class="font-semibold">✓ ${d.label}</span>
+                            <span class="font-extrabold text-emerald-700">-${formatUAH(d.discount)}</span>
+                        </div>
+                    `).join("");
+            }
+
+            const totalDiscount = getMeetDiscount(product);
+            const finalPrice = Math.max(1000, product.price - totalDiscount);
+
+            document.getElementById("meetBasePrice").textContent = formatUAH(product.price);
+            document.getElementById("meetDiscountLabel").textContent = `Знижка за дефекти: -${formatUAH(totalDiscount)}`;
+            document.getElementById("meetFinalPrice").textContent = formatUAH(finalPrice);
+
+            document.getElementById("meetBuyNowBtn").onclick = () => {
+                buyMeetPhoneDirectly(product, finalPrice, totalDiscount);
+            };
+        }
+
+        function buyMeetPhoneDirectly(product, finalPrice, discount) {
+            if (finalPrice > bankBalance) {
+                showToast("Недостатньо коштів на картці TechBank!");
+                return;
+            }
+
+            addBankTransaction(`Покупка після огляду (${discount > 0 ? "знижка -" + formatUAH(discount) : "без знижки"}): ${product.name}`, -finalPrice);
+            playNotificationSound("sale");
+
+            const ttn = "20450" + Math.floor(100000000 + Math.random() * 900000000);
+            deliveries.unshift({
+                id: "DEL-" + Date.now(),
+                ttn,
+                items: [{ product: { ...product, price: finalPrice }, qty: 1 }],
+                city: "Зустріч на місці",
+                branch: "Оформлено після огляду",
+                deliveryService: "Особиста зустріч",
+                createdAt: Date.now(),
+                durationMs: 60000,
+                claimed: false
+            });
+
+            renderDeliveries();
+            closeMeetInspectModal();
+            showToast(`Куплено за ${formatUAH(finalPrice)}! Посилка додана в «Доставка» (1 хв).`);
+        }
+
+        function addBankTransaction(title, amount) {
+            bankBalance += amount;
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+            bankTransactions.unshift({ title, amount, date: `Сьогодні, ${timeStr}` });
+            updateAllBalancesUI();
+        }
+
+        function topUpBank(amount) {
+            addBankTransaction("Поповнення картки TechBank", amount);
+            renderBankScreen();
+            showToast(`Рахунок поповнено на ${formatUAH(amount)}!`);
+        }
+
+        function renderBankScreen() {
+            const list = document.getElementById("bankTransactionsList");
+            list.innerHTML = bankTransactions.map(tx => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div>
+                        <p class="text-xs font-bold text-slate-800">${tx.title}</p>
+                        <span class="text-[11px] text-slate-400">${tx.date}</span>
+                    </div>
+                    <span class="text-xs font-extrabold ${tx.amount >= 0 ? "text-emerald-600" : "text-rose-600"}">
+                        ${tx.amount >= 0 ? "+" : ""}${formatUAH(tx.amount)}
+                    </span>
+                </div>
+            `).join("");
+        }
+
+        function handleServicePayment(event) {
+            event.preventDefault();
+            const category = document.getElementById("serviceCategory").value;
+            const account = document.getElementById("serviceAccount").value.trim();
+            const amount = parseInt(document.getElementById("serviceAmount").value, 10);
+
+            if (amount > bankBalance) {
+                showToast("Недостатньо коштів на картці TechBank!");
+                return;
+            }
+
+            addBankTransaction(`Оплата послуги: ${category} (${account})`, -amount);
+            event.target.reset();
+            showToast(`Оплачено ${formatUAH(amount)} за послугу!`);
+        }
+
+        // ==========================================
+        // 5. ДОСТАВКА (ТАЙМЕР 1 ХВИЛИНА = 60 СЕКУНД)
+        // ==========================================
+        function renderDeliveries() {
+            const container = document.getElementById("deliveriesContainer");
+            const desktopBadge = document.getElementById("deliveryDesktopBadge");
+
+            const activeCount = deliveries.filter(d => !d.claimed).length;
+            if (activeCount > 0) {
+                desktopBadge.textContent = activeCount;
+                desktopBadge.classList.remove("hidden");
+            } else {
+                desktopBadge.classList.add("hidden");
+            }
+
+            if (deliveries.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 bg-slate-50 rounded-2xl border border-slate-200">
+                        <p class="text-sm font-bold text-slate-800 mb-1">Активних посилок немає</p>
+                        <p class="text-xs text-slate-500 mb-4">Замовте смартфон у TechStore, і він приїде сюди за 1 хвилину.</p>
+                        <button onclick="switchScreen('store')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">
+                            Перейти в магазин
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const now = Date.now();
+            container.innerHTML = deliveries.map(order => {
+                const elapsed = now - order.createdAt;
+                const remainingMs = Math.max(0, order.durationMs - elapsed);
+                const remainingSec = Math.ceil(remainingMs / 1000);
+                const progressPct = Math.min(100, Math.round((elapsed / order.durationMs) * 100));
+                const isArrived = remainingSec === 0;
+
+                const names = order.items.map(i => `${i.product.name} (${i.qty} шт.)`).join(", ");
+
+                return `
+                    <div class="p-5 rounded-2xl border ${isArrived ? "border-emerald-300 bg-emerald-50/40" : "border-amber-200 bg-amber-50/40"}">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-extrabold text-slate-900">ТТН: ${order.ttn}</span>
+                            ${order.claimed
+                                ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold">Отримано</span>`
+                                : isArrived
+                                    ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-bold animate-pulse">Прибуло у відділення!</span>`
+                                    : `<span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-bold">У дорозі: ${remainingSec} сек</span>`
+                            }
+                        </div>
+
+                        <p class="text-sm font-bold text-slate-800 mb-1">${names}</p>
+                        <p class="text-xs text-slate-500 mb-3">${order.deliveryService} • ${order.city}, ${order.branch}</p>
+
+                        <!-- Прогрес-бар 1-хвилинної доставки -->
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-3">
+                            <div class="h-full ${isArrived ? "bg-emerald-500" : "bg-amber-500"} transition-all duration-500" style="width: ${progressPct}%"></div>
+                        </div>
+
+                        ${!order.claimed && isArrived ? `
+                            <button onclick="claimDeliveredOrder('${order.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition-all">
+                                Забрати посилку у «Мої телефони» →
+                            </button>
+                        ` : !order.claimed ? `
+                            <p class="text-[11px] text-amber-800 font-medium">Кур'єр вже прямує до вашого відділення. Залишилось зачекати ${remainingSec} сек...</p>
+                        ` : ""}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function claimDeliveredOrder(orderId) {
+            const order = deliveries.find(d => d.id === orderId);
+            if (!order || order.claimed) return;
+
+            order.claimed = true;
+            order.items.forEach(({ product, qty }) => {
+                for (let i = 0; i < qty; i++) {
+                    myPhones.unshift({
+                        instanceId: Date.now() + Math.random(),
+                        product: { ...product },
+                        boughtPrice: product.price,
+                        boughtAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                    });
+                }
+            });
+
+            updateAllBalancesUI();
+            renderDeliveries();
+            showToast("Смартфон отримано! Він тепер у вкладці «Мої телефони».");
+        }
+
+        // Оновлення таймера доставки щосекунди
+        setInterval(() => {
+            if (deliveries.some(d => !d.claimed)) {
+                renderDeliveries();
+            }
+        }, 1000);
+
+        // ==========================================
+        // 7. СТАН ТЕЛЕФОНУ ТА ЧАТ ІЗ ПРОДАВЦЕМ
+        // ==========================================
+        function openInspectChat(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+            activeInspectProductId = productId;
+
+            document.getElementById("inspectPhoneTitle").textContent = product.name;
+            document.getElementById("inspectSellerInfo").textContent = `Продавець: ${product.seller.name} • Рейтинг ${product.seller.rating} ★`;
+            document.getElementById("inspectBatteryText").textContent = product.battery + "%";
+            document.getElementById("inspectBatteryBar").style.width = product.battery + "%";
+            document.getElementById("inspectConditionText").textContent = product.condition;
+            document.getElementById("inspectKitText").textContent = product.kit;
+            document.getElementById("inspectPriceText").textContent = formatUAH(product.price);
+
+            document.getElementById("chatSellerName").textContent = product.seller.name;
+            document.getElementById("chatSellerAvatar").textContent = product.seller.name.charAt(0).toUpperCase();
+
+            document.getElementById("inspectMeetBtn").onclick = () => {
+                closeInspectChatModal();
+                openMeetInspectModal(product.id);
+            };
+
+            document.getElementById("inspectBuyBtn").onclick = () => {
+                addToCart(product.id);
+                closeInspectChatModal();
+            };
+
+            renderChatMessages(product);
+            document.getElementById("inspectChatModal").classList.remove("hidden");
+        }
+
+        function closeInspectChatModal() {
+            document.getElementById("inspectChatModal").classList.add("hidden");
+            activeInspectProductId = null;
+        }
+
+        function renderChatMessages(product) {
+            const box = document.getElementById("chatMessagesBox");
+            box.innerHTML = product.chatHistory.map(msg => {
+                const isUser = msg.sender === "user";
+                return `
+                    <div class="flex ${isUser ? "justify-end" : "justify-start"}">
+                        <div class="max-w-[82%] px-3.5 py-2 rounded-2xl ${isUser ? "bg-blue-600 text-white rounded-br-xs" : "bg-slate-100 text-slate-800 rounded-bl-xs"}">
+                            ${msg.text}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendQuickQuestion(text) {
+            document.getElementById("chatInput").value = text;
+            handleChatSubmit(new Event("submit"));
+        }
+
+        function handleChatSubmit(event) {
+            event.preventDefault();
+            if (!activeInspectProductId) return;
+            const input = document.getElementById("chatInput");
+            const text = input.value.trim();
+            if (!text) return;
+
+            const product = PRODUCTS.find(p => p.id === activeInspectProductId);
+            product.chatHistory.push({ sender: "user", text });
+            input.value = "";
+            renderChatMessages(product);
+
+            // Автоматична відповідь продавця
+            setTimeout(() => {
+                const lower = text.toLowerCase();
+                let reply = "Так, усе відповідає опису! Смартфон повністю протестований, без прихованих нюансів.";
+
+                if (lower.includes("знижк") || lower.includes("торг") || lower.includes("дешев")) {
+                    if (!product.discounted) {
+                        product.price = Math.max(5000, product.price - 1500);
+                        product.discounted = true;
+                        document.getElementById("inspectPriceText").textContent = formatUAH(product.price);
+                        renderProducts();
+                        reply = `Добре, для вас як зимовому покупцю роблю знижку 1 500 ₴! Нова ціна — ${formatUAH(product.price)}. Можете оформлювати!`;
+                    } else {
+                        reply = `Я вже зробив максимальну знижку на цей смартфон — ${formatUAH(product.price)}.`;
+                    }
+                } else if (lower.includes("батар") || lower.includes("стан")) {
+                    reply = `Ємність акумулятора ${product.battery}%, стан корпусу: ${product.condition}. Усі датчики, камери та зв'язок перевірені.`;
+                } else if (lower.includes("відправ") || lower.includes("достав")) {
+                    reply = "Так, відправляю одразу після оплати! У додатку «Доставка» посилка прибуде рівно за 1 хвилину.";
+                }
+
+                product.chatHistory.push({ sender: "seller", text: reply });
+                if (activeInspectProductId === product.id) {
+                    renderChatMessages(product);
+                }
+            }, 650);
+        }
+
+        // ==========================================
+        // 8. ВІЗУАЛІЗАЦІЯ ТА КАТАЛОГ СМАРТФОНІВ
+        // ==========================================
+        function getPhoneIllustration(product, compact = false) {
+            if (product.image) {
+                return `<img src="${product.image}" alt="${product.name}" class="${compact ? "w-14 h-16" : "w-40 h-40"} object-contain mx-auto">`;
+            }
+
+            const color = product.accentColor || "#334155";
+            const isApple = product.brand.toLowerCase() === "apple";
+            const cameraCutout = isApple
+                ? `<rect x="56" y="22" width="28" height="7" rx="3.5" fill="#020617"/>`
+                : `<circle cx="70" cy="24" r="3.2" fill="#020617" stroke="#334155" stroke-width="0.8"/>`;
+
+            return `
+                <svg class="${compact ? "w-12 h-16" : "w-32 h-40"} mx-auto drop-shadow-md transition-transform duration-300 group-hover:scale-105" viewBox="0 0 140 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="22" y="10" width="96" height="200" rx="18" fill="${color}" stroke="#cbd5e1" stroke-width="2"/>
+                    <rect x="27" y="15" width="86" height="190" rx="14" fill="#0f172a"/>
+                    <rect x="27" y="15" width="86" height="190" rx="14" fill="#1e3a8a" fill-opacity="0.65"/>
+                    ${cameraCutout}
+                    <text x="70" y="64" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="18" font-weight="700">16:45</text>
+                    <text x="70" y="78" text-anchor="middle" fill="#93c5fd" font-family="Inter, sans-serif" font-size="7">❄️ ${product.brand}</text>
+                    <rect x="54" y="196" width="32" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.7"/>
+                </svg>
+            `;
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById("productGrid");
+            const emptyState = document.getElementById("emptyState");
+
+            let filtered = PRODUCTS.filter(p => {
+                const matchesBrand = activeBrand === "all" || p.brand.toLowerCase() === activeBrand.toLowerCase();
+                const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                      p.brand.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesBrand && matchesSearch;
+            });
+
+            if (sortBy === "price-asc") filtered.sort((a, b) => a.price - b.price);
+            if (sortBy === "price-desc") filtered.sort((a, b) => b.price - a.price);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            grid.innerHTML = filtered.map(product => `
+                <article class="group bg-white/95 backdrop-blur-md rounded-2xl border border-white/50 shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col overflow-hidden">
+                    <div class="px-5 pt-4 flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                            АКБ ${product.battery}% • В наявності
+                        </span>
+                        ${product.badge ? `<span class="text-[11px] font-bold uppercase text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">${product.badge}</span>` : ""}
+                    </div>
+
+                    <div class="py-4 px-4 flex items-center justify-center">
+                        ${getPhoneIllustration(product)}
+                    </div>
+
+                    <div class="p-5 pt-2 flex-1 flex flex-col">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">${product.brand} • Продавець: ${product.seller.name}</span>
+                        <h3 class="text-base font-extrabold text-slate-900 leading-snug mt-0.5 mb-2.5">
+                            ${product.name}
+                        </h3>
+
+                        <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1 mb-4 flex-1">
+                            <div><span class="text-slate-400">Стан:</span> <strong class="text-slate-800">${product.condition}</strong></div>
+                            <div><span class="text-slate-400">Екран:</span> ${product.specs.screen}</div>
+                            <div><span class="text-slate-400">Пам'ять:</span> ${product.specs.memory}</div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                            <div>
+                                ${product.oldPrice ? `<span class="block text-[11px] text-slate-400 line-through">${formatUAH(product.oldPrice)}</span>` : ""}
+                                <span class="text-lg font-black text-slate-900">${formatUAH(product.price)}</span>
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <button
+                                    onclick="openMeetInspectModal(${product.id})"
+                                    title="Зустріч, увімкнення та пошук царапин зі знижкою"
+                                    class="px-2.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition-all"
+                                >
+                                    Огляд
+                                </button>
+                                <button
+                                    onclick="openInspectChat(${product.id})"
+                                    class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all"
+                                >
+                                    Чат
+                                </button>
+                                <button
+                                    onclick="addToCart(${product.id})"
+                                    class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-all"
+                                >
+                                    Купити
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        // ==========================================
+        // 9. КОШИК ТА ОФОРМЛЕННЯ ЗАМОВЛЕННЯ
+        // ==========================================
+        function addToCart(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+            const existing = cart.find(item => item.product.id === productId);
+            if (existing) existing.qty += 1;
+            else cart.push({ product, qty: 1 });
+            updateCartUI();
+            showToast(`Додано у кошик: ${product.name}`);
+        }
+
+        function updateQuantity(productId, delta) {
+            const idx = cart.findIndex(item => item.product.id === productId);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            updateCartUI();
+        }
+
+        function getCartTotals() {
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+            return { totalQty, totalPrice };
+        }
+
+        function updateCartUI() {
+            const { totalQty, totalPrice } = getCartTotals();
+            document.getElementById("cartBadge").textContent = totalQty;
+            document.getElementById("cartDrawerCount").textContent = `${totalQty} шт.`;
+            document.getElementById("cartTotalPrice").textContent = formatUAH(totalPrice);
+            document.getElementById("checkoutTriggerBtn").disabled = cart.length === 0;
+
+            const container = document.getElementById("cartItemsContainer");
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="text-center text-sm text-slate-500 py-12">Кошик порожній</p>`;
+                return;
+            }
+
+            container.innerHTML = cart.map(({ product, qty }) => `
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="min-w-0">
+                        <h4 class="text-xs font-bold text-slate-900 truncate">${product.name}</h4>
+                        <p class="text-sm font-extrabold text-blue-600 mt-0.5">${formatUAH(product.price * qty)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="updateQuantity(${product.id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold">−</button>
+                        <span class="text-xs font-bold w-5 text-center">${qty}</span>
+                        <button onclick="updateQuantity(${product.id}, 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold">+</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function toggleCart(open) {
+            document.getElementById("cartDrawer").classList.toggle("hidden", !open);
+        }
+
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            toggleCart(false);
+            const { totalQty, totalPrice } = getCartTotals();
+            document.getElementById("checkoutItemsCount").textContent = totalQty;
+            document.getElementById("checkoutTotalAmount").textContent = formatUAH(totalPrice);
+            document.getElementById("checkoutFormStep").classList.remove("hidden");
+            document.getElementById("checkoutSuccessStep").classList.add("hidden");
+            document.getElementById("checkoutModal").classList.remove("hidden");
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById("checkoutModal").classList.add("hidden");
+        }
+
+        function formatCardInput(input) {
+            const digits = input.value.replace(/\D/g, "").slice(0, 16);
+            input.value = digits.replace(/(.{4})/g, "$1 ").trim();
+        }
+
+        function formatExpiryInput(input) {
+            const digits = input.value.replace(/\D/g, "").slice(0, 4);
+            input.value = digits.length >= 3 ? digits.slice(0, 2) + "/" + digits.slice(2) : digits;
+        }
+
+        function handleCheckoutSubmit(event) {
+            event.preventDefault();
+            const { totalPrice } = getCartTotals();
+
+            if (totalPrice > bankBalance) {
+                showToast("Недостатньо коштів на картці TechBank! Поповніть її у додатку «Банк».");
+                return;
+            }
+
+            const name = document.getElementById("custName").value.trim();
+            const city = document.getElementById("custCity").value.trim();
+            const branch = document.getElementById("custBranch").value.trim();
+            const deliveryService = document.querySelector('input[name="delivery"]:checked').value;
+            const ttn = "20450" + Math.floor(100000000 + Math.random() * 900000000);
+
+            // Списання коштів з банку
+            addBankTransaction(`Покупка в TechStore (${cart.length} поз.)`, -totalPrice);
+
+            // Створення посилки зі строком очікування 1 хвилина (60 000 мс)
+            deliveries.unshift({
+                id: "DEL-" + Date.now(),
+                ttn,
+                items: cart.map(c => ({ ...c })),
+                city,
+                branch,
+                deliveryService,
+                createdAt: Date.now(),
+                durationMs: 60000,
+                claimed: false
+            });
+
+            renderDeliveries();
+
+            document.getElementById("receiptTtnNumber").textContent = ttn;
+            document.getElementById("receiptDetails").innerHTML = `
+                <div><strong>Отримувач:</strong> ${name}</div>
+                <div><strong>Доставка:</strong> ${deliveryService} → ${city}, ${branch}</div>
+                <div><strong>Списано з TechBank:</strong> ${formatUAH(totalPrice)}</div>
+                <div class="text-amber-700 font-bold pt-1">⏱ Очікуваний час прибуття: 1 хвилина</div>
+            `;
+
+            cart = [];
+            updateCartUI();
+            document.getElementById("checkoutFormStep").classList.add("hidden");
+            document.getElementById("checkoutSuccessStep").classList.remove("hidden");
+        }
+
+        function finishOrderAndReset() {
+            document.getElementById("checkoutForm").reset();
+            closeCheckoutModal();
+        }
+
+        function finishOrderAndGoDelivery() {
+            finishOrderAndReset();
+            switchScreen("delivery");
+        }
+
+        // ==========================================
+        // 10. ДОДАВАННЯ СВОГО СМАРТФОНА В КАТАЛОГ
+        // ==========================================
+        function openAddProductModal() {
+            document.getElementById("addProductModal").classList.remove("hidden");
+        }
+
+        function closeAddProductModal() {
+            document.getElementById("addProductModal").classList.add("hidden");
+        }
+
+        function handleAddCustomProduct(event) {
+            event.preventDefault();
+            const name = document.getElementById("newPhoneName").value.trim();
+            const brand = document.getElementById("newPhoneBrand").value;
+            const price = parseInt(document.getElementById("newPhonePrice").value, 10) || 29999;
+            const condition = document.getElementById("newPhoneCondition").value.trim() || "Відмінний стан (9.8/10)";
+            const fileInput = document.getElementById("newPhoneFile");
+            const urlInput = document.getElementById("newPhoneUrl").value.trim();
+
+            const saveProduct = (imgSrc) => {
+                PRODUCTS.unshift({
+                    id: Date.now(),
+                    brand,
+                    name,
+                    price,
+                    oldPrice: null,
+                    badge: "Нове оголошення",
+                    battery: 99,
+                    condition,
+                    kit: "Коробка, кабель, гарантія",
+                    seller: { name: "Ви (Приватний продавець)", rating: "5.0" },
+                    specs: {
+                        screen: '6.5" OLED, 120 Гц',
+                        cpu: "Флагманський процесор",
+                        camera: "50 МП Pro",
+                        memory: "8 ГБ / 256 ГБ"
+                    },
+                    accentColor: "#2563eb",
+                    image: imgSrc,
+                    chatHistory: [
+                        { sender: "seller", text: "Вітаю! Смартфон у наявності, готовий відповісти на всі запитання." }
+                    ]
+                });
+                renderProducts();
+                document.getElementById("addProductForm").reset();
+                closeAddProductModal();
+                showToast(`Смартфон «${name}» додано на вітрину!`);
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => saveProduct(e.target.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                saveProduct(urlInput || "");
+            }
+        }
+
+        // ==========================================
+        // 11. ФІЛЬТРИ ТА СПОВІЩЕННЯ (TOAST)
+        // ==========================================
+        function showToast(message) {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = "bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl border border-white/15 flex items-center gap-2 transition-all duration-300";
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function resetFilters() {
+            activeBrand = "all";
+            searchQuery = "";
+            document.getElementById("searchInput").value = "";
+            renderProducts();
+        }
+
+        document.getElementById("brandFilters").addEventListener("click", (e) => {
+            const btn = e.target.closest(".filter-btn");
+            if (!btn) return;
+            activeBrand = btn.dataset.brand;
+            document.querySelectorAll(".filter-btn").forEach(b => {
+                b.className = b.dataset.brand === activeBrand
+                    ? "filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow transition-all shrink-0"
+                    : "filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/15 text-white hover:bg-white/25 transition-all shrink-0";
+            });
+            renderProducts();
+        });
+
+        document.getElementById("searchInput").addEventListener("input", e => {
+            searchQuery = e.target.value;
+            renderProducts();
+        });
+
+        document.getElementById("sortSelect").addEventListener("change", e => {
+            sortBy = e.target.value;
+            renderProducts();
+        });
+
+        // Ініціалізація при запуску
+        initSnowfall();
+        renderProducts();
+        updateCartUI();
+        updateAllBalancesUI();
+    </script>
+</body>
+</html>
